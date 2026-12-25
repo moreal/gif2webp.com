@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { Footer } from "./Footer";
-import { MockProviders } from "../__mocks__/mockContexts";
+import { MockLanguageProvider } from "../__mocks__/mockContexts";
 
 const meta = {
 	title: "Layout/Footer",
@@ -39,12 +39,13 @@ export const WithAboutModal: Story = {
 export const DarkThemeEnglish: Story = {
 	decorators: [
 		(Story) => (
-			<MockProviders theme="dark" language="en">
+			<MockLanguageProvider language="en">
 				<Story />
-			</MockProviders>
+			</MockLanguageProvider>
 		),
 	],
 	parameters: {
+		mockTheme: { theme: "dark" },
 		docs: {
 			description: {
 				story: "Footer in dark theme with English language",
@@ -57,12 +58,13 @@ export const DarkThemeEnglish: Story = {
 export const DarkThemeKorean: Story = {
 	decorators: [
 		(Story) => (
-			<MockProviders theme="dark" language="ko">
+			<MockLanguageProvider language="ko">
 				<Story />
-			</MockProviders>
+			</MockLanguageProvider>
 		),
 	],
 	parameters: {
+		mockTheme: { theme: "dark" },
 		docs: {
 			description: {
 				story: "Footer in dark theme with Korean language",
@@ -75,12 +77,13 @@ export const DarkThemeKorean: Story = {
 export const LightThemeKorean: Story = {
 	decorators: [
 		(Story) => (
-			<MockProviders theme="light" language="ko">
+			<MockLanguageProvider language="ko">
 				<Story />
-			</MockProviders>
+			</MockLanguageProvider>
 		),
 	],
 	parameters: {
+		mockTheme: { theme: "light" },
 		docs: {
 			description: {
 				story: "Footer in light theme with Korean language",
