@@ -1,4 +1,4 @@
-import type { StorybookConfig } from '@storybook/react-vite';
+import type { StorybookConfig } from 'storybook-solidjs-vite';
 
 const config: StorybookConfig = {
   stories: ['../src/**/*.stories.@(js|jsx|ts|tsx)'],
@@ -9,7 +9,7 @@ const config: StorybookConfig = {
     crossOriginIsolated: true,
   },
   framework: {
-    name: '@storybook/react-vite',
+    name: 'storybook-solidjs-vite',
     options: {},
   },
   docs: {

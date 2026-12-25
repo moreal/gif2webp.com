@@ -1,18 +1,20 @@
-export function ConverterContainer({ children }: React.PropsWithChildren) {
+import type { ParentProps } from "solid-js";
+
+export function ConverterContainer(props: ParentProps) {
 	return (
 		<div
 			style={{
 				padding: "16px",
-				backgroundColor: "rgba(0, 0, 0, 0.1)",
-				borderRadius: "8px",
+				"background-color": "rgba(0, 0, 0, 0.1)",
+				"border-radius": "8px",
 				display: "flex",
-				flexDirection: "column",
+				"flex-direction": "column",
 				gap: "16px",
 				width: "100%",
-				boxSizing: "border-box",
+				"box-sizing": "border-box",
 			}}
 		>
-			{children}
+			{props.children}
 		</div>
 	);
 }

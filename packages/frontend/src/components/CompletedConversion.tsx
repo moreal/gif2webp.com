@@ -8,22 +8,18 @@ export interface CompletedConversionProps {
 	onDownload: () => void;
 }
 
-export function CompletedConversion({
-	originalSize,
-	convertedSize,
-	onDownload,
-}: CompletedConversionProps) {
+export function CompletedConversion(props: CompletedConversionProps) {
 	const { t } = useLanguage();
 
 	return (
 		<>
 			<ProgressIndicator
 				phase={t("conversion.complete")}
-				originalSize={originalSize}
-				convertedSize={convertedSize}
+				originalSize={props.originalSize}
+				convertedSize={props.convertedSize}
 				isComplete={true}
 			/>
-			<ConversionButton onClick={onDownload}>
+			<ConversionButton onClick={() => props.onDownload()}>
 				{t("conversion.download")}
 			</ConversionButton>
 		</>

@@ -1,4 +1,5 @@
-import { Dialog } from "@base-ui/react/dialog";
+import { Dialog } from "@kobalte/core/dialog";
+import { For } from "solid-js";
 import { useLanguage } from "../hooks/useLanguage";
 
 interface AboutModalProps {
@@ -6,47 +7,50 @@ interface AboutModalProps {
 	onClose: () => void;
 }
 
-function AboutModal({ isOpen, onClose }: AboutModalProps) {
+function AboutModal(props: AboutModalProps) {
 	const { t } = useLanguage();
-	const aboutContent = t("footer.aboutContent") as unknown as string[];
+	const aboutContent = () => t("footer.aboutContent") as unknown as string[];
 
 	return (
-		<Dialog.Root open={isOpen} onOpenChange={(open) => !open && onClose()}>
-			<Dialog.Portal keepMounted>
-				<Dialog.Backdrop
-					className="modal-backdrop"
+		<Dialog
+			open={props.isOpen}
+			onOpenChange={(open) => !open && props.onClose()}
+		>
+			<Dialog.Portal>
+				<Dialog.Overlay
+					class="modal-backdrop"
 					style={{
 						position: "fixed",
 						top: 0,
 						left: 0,
 						right: 0,
 						bottom: 0,
-						backgroundColor: "rgba(0, 0, 0, 0.7)",
-						zIndex: "var(--z-index-backdrop)",
+						"background-color": "rgba(0, 0, 0, 0.7)",
+						"z-index": "var(--z-index-backdrop)",
 					}}
 				/>
-				<Dialog.Popup
-					className="modal-popup"
+				<Dialog.Content
+					class="modal-popup"
 					style={{
 						position: "fixed",
 						top: "50%",
 						left: "50%",
 						transform: "translate(-50%, -50%)",
-						backgroundColor: "var(--bg-primary)",
+						"background-color": "var(--bg-primary)",
 						color: "var(--text-primary)",
 						padding: "1.5rem",
-						borderRadius: "8px",
-						maxWidth: "90vw",
+						"border-radius": "8px",
+						"max-width": "90vw",
 						width: "600px",
-						maxHeight: "90vh",
+						"max-height": "90vh",
 						overflow: "auto",
-						zIndex: "var(--z-index-modal)",
+						"z-index": "var(--z-index-modal)",
 						margin: "10px",
 					}}
 				>
-					<Dialog.Close
+					<Dialog.CloseButton
 						aria-label={t("common.close")}
-						className="modal-close-button"
+						class="modal-close-button"
 						style={{
 							position: "absolute",
 							top: "14px",
@@ -54,48 +58,48 @@ function AboutModal({ isOpen, onClose }: AboutModalProps) {
 							background: "none",
 							border: "none",
 							color: "var(--text-primary)",
-							fontSize: "24px",
+							"font-size": "24px",
 							cursor: "pointer",
 							width: "36px",
 							height: "36px",
 							display: "flex",
-							alignItems: "center",
-							justifyContent: "center",
-							touchAction: "manipulation",
+							"align-items": "center",
+							"justify-content": "center",
+							"touch-action": "manipulation",
 						}}
 					>
 						×
-					</Dialog.Close>
+					</Dialog.CloseButton>
 					<Dialog.Title
 						style={{
-							marginTop: 0,
+							"margin-top": 0,
 							color: "var(--text-primary)",
-							fontSize: "clamp(20px, 5vw, 24px)",
+							"font-size": "clamp(20px, 5vw, 24px)",
 						}}
 					>
 						{t("footer.aboutTitle")}
 					</Dialog.Title>
 					{/* Renders as a div: it defaults to a <p>, but the content below
 					    is itself one <p> per paragraph, and <p> cannot contain <p>
-					    (the nested tag would auto-close the outer one, corrupting
-					    hydration). */}
-					<Dialog.Description render={<div />}>
-						{aboutContent.map((paragraph, index) => (
-							<p
-								key={index}
-								style={{
-									lineHeight: 1.6,
-									color: "var(--text-primary)",
-									fontSize: "clamp(14px, 4vw, 16px)",
-								}}
-							>
-								{paragraph}
-							</p>
-						))}
+					    (the nested tag would auto-close the outer one). */}
+					<Dialog.Description as="div">
+						<For each={aboutContent()}>
+							{(paragraph) => (
+								<p
+									style={{
+										"line-height": "1.6",
+										color: "var(--text-primary)",
+										"font-size": "clamp(14px, 4vw, 16px)",
+									}}
+								>
+									{paragraph}
+								</p>
+							)}
+						</For>
 					</Dialog.Description>
-				</Dialog.Popup>
+				</Dialog.Content>
 			</Dialog.Portal>
-		</Dialog.Root>
+		</Dialog>
 	);
 }
 

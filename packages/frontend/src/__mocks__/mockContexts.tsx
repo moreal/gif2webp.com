@@ -1,15 +1,13 @@
-import React, { type ReactNode } from "react";
-import { ThemeContext } from "../contexts/ThemeContext";
+import { createEffect, type ParentProps } from "solid-js";
 import { LanguageContext } from "../contexts/LanguageContext";
+import { ThemeContext, type ThemeSource } from "../contexts/ThemeContext";
 import type { Theme } from "../types/theme";
 import type { Language } from "../config/i18n";
-import { getTranslation, type TranslationValues } from "../config/translations";
+import { getTranslation } from "../config/translations";
 
-// Mock ThemeProvider Props
-interface MockThemeProviderProps {
+export interface MockThemeProviderProps extends ParentProps {
 	theme?: Theme;
-	themeSource?: "user" | "system";
-	children: ReactNode;
+	themeSource?: ThemeSource;
 }
 
 /**
@@ -17,94 +15,49 @@ interface MockThemeProviderProps {
  *
  * @param theme - 'light' | 'dark'
  * @param themeSource - 'user' | 'system'
- * @param children - React children
  */
-export function MockThemeProvider({
-	theme = "light",
-	themeSource = "user",
-	children,
-}: MockThemeProviderProps) {
-	const nextTheme: Theme = theme === "dark" ? "light" : "dark";
-	const toggleTheme = () => {
-		console.log("Theme toggled in story (mock)");
-	};
+export function MockThemeProvider(props: MockThemeProviderProps) {
+	const theme = () => props.theme ?? "light";
 
 	// 테마 변경 시 data-theme 속성 업데이트
-	React.useEffect(() => {
-		document.documentElement.setAttribute("data-theme", theme);
-	}, [theme]);
+	createEffect(theme, (current) => {
+		document.documentElement.setAttribute("data-theme", current);
+	});
 
 	return (
-		<ThemeContext.Provider
+		<ThemeContext
 			value={{
 				theme,
-				themeSource,
-				nextTheme,
-				toggleTheme,
+				themeSource: () => props.themeSource ?? "user",
+				nextTheme: () => (theme() === "dark" ? "light" : "dark"),
+				toggleTheme: () => console.log("Theme toggled in story (mock)"),
 			}}
 		>
-			{children}
-		</ThemeContext.Provider>
+			{props.children}
+		</ThemeContext>
 	);
-}
-
-// Mock LanguageProvider Props
-interface MockLanguageProviderProps {
-	language?: Language;
-	children: ReactNode;
 }
 
 /**
  * MockLanguageProvider - Story별로 특정 언어를 제공
  *
  * @param language - Language
- * @param children - React children
  */
-export function MockLanguageProvider({
-	language = "en",
-	children,
-}: MockLanguageProviderProps) {
-	const setLanguage = (lang: Language) => {
-		console.log("Language changed in story (mock):", lang);
-	};
-
-	const t = (key: string, values?: TranslationValues) =>
-		getTranslation(language, key, values);
+export function MockLanguageProvider(
+	props: ParentProps<{ language?: Language }>,
+) {
+	const language = () => props.language ?? "en";
 
 	return (
-		<LanguageContext.Provider value={{ language, setLanguage, t }}>
-			{children}
-		</LanguageContext.Provider>
-	);
-}
-
-// Combined Mock Provider Props
-interface MockProvidersProps {
-	theme?: Theme;
-	themeSource?: "user" | "system";
-	language?: Language;
-	children: ReactNode;
-}
-
-/**
- * MockProviders - 테마와 언어를 동시에 모킹하는 통합 Provider
- *
- * @param theme - 'light' | 'dark'
- * @param themeSource - 'user' | 'system'
- * @param language - Language
- * @param children - React children
- */
-export function MockProviders({
-	theme = "light",
-	themeSource = "user",
-	language = "en",
-	children,
-}: MockProvidersProps) {
-	return (
-		<MockThemeProvider theme={theme} themeSource={themeSource}>
-			<MockLanguageProvider language={language}>
-				{children}
-			</MockLanguageProvider>
-		</MockThemeProvider>
+		<LanguageContext
+			value={{
+				language,
+				setLanguage: (lang) =>
+					console.log("Language changed in story (mock):", lang),
+				t: (key, values) => getTranslation(language(), key, values),
+			}}
+		>
+			{props.children}
+		</LanguageContext>
 	);
 }

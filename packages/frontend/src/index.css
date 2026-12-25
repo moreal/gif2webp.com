@@ -325,13 +325,13 @@ button {
 	outline: none;
 }
 
-/* Modal and backdrop animations using base-ui data attributes */
+/* Modal and backdrop animations using Kobalte data attributes */
 .modal-backdrop {
 	animation: backdropFadeIn var(--animation-duration-normal)
 		var(--ease-out-quart);
 }
 
-.modal-backdrop[data-ending-style] {
+.modal-backdrop[data-closed] {
 	animation: backdropFadeOut var(--animation-duration-normal)
 		var(--ease-out-quart);
 }
@@ -340,7 +340,7 @@ button {
 	animation: modalFadeIn var(--animation-duration-normal) var(--ease-out-quart);
 }
 
-.modal-popup[data-ending-style] {
+.modal-popup[data-closed] {
 	animation: modalFadeOut var(--animation-duration-normal) var(--ease-out-quart);
 }
 

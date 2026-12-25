@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { createMemo, Match, Switch } from "solid-js";
 import type { LoadedFile } from "../utils/fileUtils";
 import { replaceExtension } from "../utils/fileUtils";
 import { downloadWebP } from "../utils/downloadUtils";
@@ -13,59 +13,40 @@ interface ConverterProps {
 	onDownload?: (data: Uint8Array, filename: string) => void;
 }
 
-export function Converter({
-	file: { file, data, size },
-	onDownload,
-}: ConverterProps) {
-	const uint8Data = useMemo(() => new Uint8Array(data), [data]);
-	const {
-		status,
-		error,
-		convertedData,
-		convertedSize,
-		retry,
-		startConversion,
-	} = useImageConversion(uint8Data);
+export function Converter(props: ConverterProps) {
+	const fileData = createMemo(() => new Uint8Array(props.file.data));
+	const { state, retry, startConversion } = useImageConversion(fileData);
 
-	const handleDownload = useCallback(() => {
-		if (convertedData) {
-			const filename = replaceExtension(file.name, ".webp");
-			if (onDownload) {
-				onDownload(convertedData, filename);
-			} else {
-				downloadWebP(convertedData, filename);
-			}
-		}
-	}, [convertedData, file.name, onDownload]);
+	const handleDownload = () => {
+		const { convertedData } = state();
+		if (!convertedData) return;
 
-	const renderContent = () => {
-		switch (status) {
-			case "idle":
-			case "converting":
-				return (
-					<ConversionControls
-						status={status}
-						fileSize={size}
-						onConvert={startConversion}
-					/>
-				);
-
-			case "converted":
-				return (
-					<CompletedConversion
-						originalSize={size}
-						convertedSize={convertedSize}
-						onDownload={handleDownload}
-					/>
-				);
-
-			case "error":
-				return <ConversionError error={error} onRetry={retry} />;
-
-			default:
-				return null;
-		}
+		const filename = replaceExtension(props.file.file.name, ".webp");
+		(props.onDownload ?? downloadWebP)(convertedData, filename);
 	};
 
-	return <ConverterContainer>{renderContent()}</ConverterContainer>;
+	return (
+		<ConverterContainer>
+			<Switch
+				fallback={
+					<ConversionControls
+						status={state().status}
+						fileSize={props.file.size}
+						onConvert={startConversion}
+					/>
+				}
+			>
+				<Match when={state().status === "converted"}>
+					<CompletedConversion
+						originalSize={props.file.size}
+						convertedSize={state().convertedSize}
+						onDownload={handleDownload}
+					/>
+				</Match>
+				<Match when={state().status === "error"}>
+					<ConversionError error={state().error} onRetry={retry} />
+				</Match>
+			</Switch>
+		</ConverterContainer>
+	);
 }

@@ -10,7 +10,7 @@ describe("ConversionError", () => {
 	};
 
 	it("should render retry button", () => {
-		render(<ConversionError {...defaultProps} />);
+		render(() => <ConversionError {...defaultProps} />);
 
 		const button = screen.getByRole("button", {
 			name: /retry/i,
@@ -22,7 +22,7 @@ describe("ConversionError", () => {
 		const onRetry = vi.fn();
 		const user = userEvent.setup();
 
-		render(<ConversionError {...defaultProps} onRetry={onRetry} />);
+		render(() => <ConversionError {...defaultProps} onRetry={onRetry} />);
 
 		const button = screen.getByRole("button", {
 			name: /retry/i,
@@ -33,27 +33,27 @@ describe("ConversionError", () => {
 	});
 
 	it("should display default error message when error is null", () => {
-		render(<ConversionError {...defaultProps} error={null} />);
+		render(() => <ConversionError {...defaultProps} error={null} />);
 
 		expect(screen.getByText("Conversion failed")).toBeInTheDocument();
 	});
 
 	it("should display custom error message when provided", () => {
 		const customError = "Out of memory error";
-		render(<ConversionError {...defaultProps} error={customError} />);
+		render(() => <ConversionError {...defaultProps} error={customError} />);
 
 		expect(screen.getByText(customError)).toBeInTheDocument();
 	});
 
 	it("should render error text in red color", () => {
-		render(<ConversionError {...defaultProps} error="Test error" />);
+		render(() => <ConversionError {...defaultProps} error="Test error" />);
 
 		const errorText = screen.getByText("Test error");
 		expect(errorText).toHaveStyle({ color: "#ff4444" });
 	});
 
 	it("should render Korean text when language is ko", () => {
-		render(<ConversionError {...defaultProps} />, { language: "ko" });
+		render(() => <ConversionError {...defaultProps} />, { language: "ko" });
 
 		expect(screen.getByText("변환 실패")).toBeInTheDocument();
 		expect(

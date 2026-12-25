@@ -1,18 +1,24 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup } from "@testing-library/react";
-import { afterEach, vi } from "vitest";
+import { flush } from "solid-js";
+import { configure } from "@solidjs/testing-library";
+import { vi } from "vitest";
 
-// Clean up after each test
-afterEach(() => {
-	cleanup();
+// Solid applies updates in a microtask. Flushing after each simulated event
+// lets tests assert on the result right away.
+configure({
+	eventWrapper: (dispatchEvent) => {
+		const result = dispatchEvent();
+		flush();
+		return result;
+	},
 });
 
 // Mock URL.createObjectURL and URL.revokeObjectURL
-global.URL.createObjectURL = vi.fn(() => "mock-object-url");
-global.URL.revokeObjectURL = vi.fn();
+globalThis.URL.createObjectURL = vi.fn(() => "mock-object-url");
+globalThis.URL.revokeObjectURL = vi.fn();
 
 // Mock Worker constructor
-global.Worker = vi.fn().mockImplementation(function () {
+globalThis.Worker = vi.fn().mockImplementation(function () {
 	return {
 		postMessage: vi.fn(),
 		addEventListener: vi.fn(),

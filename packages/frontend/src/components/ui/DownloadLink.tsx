@@ -1,24 +1,20 @@
-export function DownloadLink({
-	href,
-	download,
-	children,
-}: {
-	href: string;
-	download: string;
-	children: React.ReactNode;
-}) {
+import type { ParentProps } from "solid-js";
+
+export function DownloadLink(
+	props: ParentProps<{ href: string; download: string }>,
+) {
 	return (
 		<a
-			href={href}
-			download={download}
+			href={props.href}
+			download={props.download}
 			style={{
-				textDecoration: "none",
+				"text-decoration": "none",
 				color: "inherit",
 				display: "inline-block",
 				padding: "5px",
 			}}
 		>
-			{children}
+			{props.children}
 		</a>
 	);
 }

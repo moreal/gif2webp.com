@@ -1,11 +1,7 @@
 import { vi } from "vitest";
-import type { ConversionStatus } from "../hooks/useImageConversion";
+import type { ConversionState } from "../hooks/useImageConversion";
 
-export interface MockImageConversionReturn {
-	status: ConversionStatus;
-	error: string | null;
-	convertedData: Uint8Array | null;
-	progress: string;
+interface MockImageConversion extends ConversionState {
 	retry: () => void;
 	startConversion: () => void;
 }
@@ -13,29 +9,21 @@ export interface MockImageConversionReturn {
 /**
  * Create a mock return value for useImageConversion hook
  */
-export function createMockImageConversion(
-	overrides: Partial<MockImageConversionReturn> = {},
-): MockImageConversionReturn {
+export function createMockImageConversion({
+	retry = vi.fn(),
+	startConversion = vi.fn(),
+	...state
+}: Partial<MockImageConversion> = {}) {
 	return {
-		status: "idle",
-		error: null,
-		convertedData: null,
-		progress: "",
-		retry: vi.fn(),
-		startConversion: vi.fn(),
-		...overrides,
+		state: (): ConversionState => ({
+			status: "idle",
+			error: null,
+			convertedData: null,
+			convertedSize: 0,
+			progress: "",
+			...state,
+		}),
+		retry,
+		startConversion,
 	};
-}
-
-/**
- * Mock useImageConversion hook for testing
- */
-export function mockUseImageConversion(
-	returnValue: Partial<MockImageConversionReturn> = {},
-) {
-	const mockReturn = createMockImageConversion(returnValue);
-	vi.mock("../hooks/useImageConversion", () => ({
-		useImageConversion: vi.fn(() => mockReturn),
-	}));
-	return mockReturn;
 }

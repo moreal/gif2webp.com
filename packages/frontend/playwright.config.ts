@@ -3,8 +3,9 @@ import { defineConfig } from "@playwright/test";
 const STORYBOOK_PORT = 6007;
 const APP_PORT = 6008;
 
+// Vite allows one preview per project unless told otherwise; this runs two.
 const servePreview = (outDir: string, port: number) => ({
-	command: `yarn vite preview --outDir ${outDir} --host 127.0.0.1 --port ${port} --strictPort`,
+	command: `yarn vite preview --outDir ${outDir} --host 127.0.0.1 --port ${port} --strictPort --bypass-lock`,
 	reuseExistingServer: !process.env.CI,
 	url: `http://127.0.0.1:${port}/`,
 });

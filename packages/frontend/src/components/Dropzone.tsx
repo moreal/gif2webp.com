@@ -1,9 +1,9 @@
-import { useCallback, useState, useMemo } from "react";
-import { useDropzone, type FileRejection } from "react-dropzone";
+import { createMemo, createSignal } from "solid-js";
 import { DropzoneContainer } from "./ui/DropzoneContainer";
 import { DropzoneText } from "./ui/DropzoneText";
 import type { DropzoneTextVariant } from "./ui/DropzoneText";
 import { readFileAsArrayBuffer, type LoadedFile } from "../utils/fileUtils";
+import { useDropzone } from "../hooks/useDropzone";
 import { useLanguage } from "../hooks/useLanguage";
 import { config } from "../config/conversion";
 
@@ -13,84 +13,74 @@ export interface DropzoneProps {
 	onUpload: (files: LoadedFile[]) => Promise<void>;
 }
 
-export function Dropzone({ onUpload }: DropzoneProps) {
-	const [isLoading, setIsLoading] = useState(false);
-	const [error, setError] = useState<string | null>(null);
+export function Dropzone(props: DropzoneProps) {
+	const [isLoading, setIsLoading] = createSignal(false);
+	const [error, setError] = createSignal<string | null>(null);
 	const { t } = useLanguage();
 
-	const onDrop = useCallback(
-		async (acceptedFiles: File[], rejectedFiles: FileRejection[]) => {
-			setError(null);
+	const onDrop = async (acceptedFiles: File[], rejectedFiles: File[]) => {
+		setError(null);
 
-			if (rejectedFiles.length > 0) {
-				const sizeError = rejectedFiles.some(
-					(f) => f.file.size > config.MAX_FILE_SIZE,
-				);
-				setError(
-					sizeError
-						? t("dropzone.fileSizeError", {
-								maxSize: config.MAX_FILE_SIZE / 1024 / 1024,
-							})
-						: t("dropzone.fileTypeError"),
-				);
-				return;
-			}
+		if (rejectedFiles.length > 0) {
+			const sizeError = rejectedFiles.some(
+				(file) => file.size > config.MAX_FILE_SIZE,
+			);
+			setError(
+				sizeError
+					? t("dropzone.fileSizeError", {
+							maxSize: config.MAX_FILE_SIZE / 1024 / 1024,
+						})
+					: t("dropzone.fileTypeError"),
+			);
+			return;
+		}
 
-			try {
-				setIsLoading(true);
-				const results = await Promise.all(
-					acceptedFiles.map((file) =>
-						readFileAsArrayBuffer(file).catch(() => {
-							throw new Error(t("dropzone.readError"));
-						}),
-					),
-				);
-				await onUpload(results);
-			} catch (err) {
-				setError(
-					err instanceof Error ? err.message : t("dropzone.processingError"),
-				);
-			} finally {
-				setIsLoading(false);
-			}
-		},
-		[onUpload, t],
-	);
+		try {
+			setIsLoading(true);
+			const results = await Promise.all(
+				acceptedFiles.map((file) =>
+					readFileAsArrayBuffer(file).catch(() => {
+						throw new Error(t("dropzone.readError"));
+					}),
+				),
+			);
+			await props.onUpload(results);
+		} catch (err) {
+			setError(
+				err instanceof Error ? err.message : t("dropzone.processingError"),
+			);
+		} finally {
+			setIsLoading(false);
+		}
+	};
 
-	const { getRootProps, getInputProps, isDragActive, isFocused } = useDropzone({
-		onDrop,
-		accept: {
-			"image/gif": [".gif"],
-		},
+	const { rootProps, inputProps, isDragActive, isFocused } = useDropzone({
+		accept: { mimeType: "image/gif", extension: ".gif" },
 		maxSize: config.MAX_FILE_SIZE,
-		// Make touchable device handling better
-		noClick: false,
-		noDrag: false,
-		noKeyboard: false,
-		multiple: true,
-		useFsAccessApi: true,
+		onDrop,
 	});
 
-	const { message, variant } = useMemo<{
+	const text = createMemo<{
 		message: string;
 		variant: DropzoneTextVariant;
 	}>(() => {
-		if (isLoading)
+		const errorMessage = error();
+		if (isLoading())
 			return { message: t("dropzone.processing"), variant: "loading" };
-		if (error) return { message: error, variant: "error" };
-		if (isDragActive)
+		if (errorMessage) return { message: errorMessage, variant: "error" };
+		if (isDragActive())
 			return { message: t("dropzone.dragActive"), variant: "default" };
 		return { message: t("dropzone.default"), variant: "default" };
-	}, [isLoading, error, isDragActive, t]);
+	});
 
 	return (
 		<DropzoneContainer
-			{...getRootProps()}
-			isDragActive={isDragActive}
-			isFocused={isFocused}
+			{...rootProps}
+			isDragActive={isDragActive()}
+			isFocused={isFocused()}
 		>
-			<input {...getInputProps()} />
-			<DropzoneText variant={variant}>{message}</DropzoneText>
+			<input {...inputProps} />
+			<DropzoneText variant={text().variant}>{text().message}</DropzoneText>
 		</DropzoneContainer>
 	);
 }

@@ -1,18 +1,18 @@
-export function ConversionErrorContainer({
-	children,
-}: React.PropsWithChildren) {
+import type { ParentProps } from "solid-js";
+
+export function ConversionErrorContainer(props: ParentProps) {
 	return (
 		<div
 			style={{
-				textAlign: "center",
+				"text-align": "center",
 				display: "flex",
-				flexDirection: "column",
+				"flex-direction": "column",
 				gap: "8px",
 				width: "100%",
 				animation: "shake 0.4s var(--ease-out-quart)",
 			}}
 		>
-			{children}
+			{props.children}
 		</div>
 	);
 }

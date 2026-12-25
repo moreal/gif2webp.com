@@ -1,4 +1,6 @@
-export function PreviewContainer({ children }: React.PropsWithChildren) {
+import type { ParentProps } from "solid-js";
+
+export function PreviewContainer(props: ParentProps) {
 	return (
 		<div
 			style={{
@@ -6,14 +8,14 @@ export function PreviewContainer({ children }: React.PropsWithChildren) {
 				position: "relative",
 				margin: "0.5rem",
 				padding: "8px",
-				borderRadius: "4px",
-				backgroundColor: "var(--bg-secondary)",
-				maxWidth: "100%",
+				"border-radius": "4px",
+				"background-color": "var(--bg-secondary)",
+				"max-width": "100%",
 				animation:
 					"fadeScaleIn var(--animation-duration-normal) var(--ease-out-quart)",
 			}}
 		>
-			{children}
+			{props.children}
 		</div>
 	);
 }

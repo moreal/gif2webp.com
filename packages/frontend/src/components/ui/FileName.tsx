@@ -1,15 +1,17 @@
-export function FileName({ children }: React.PropsWithChildren) {
+import type { ParentProps } from "solid-js";
+
+export function FileName(props: ParentProps) {
 	return (
 		<p
 			style={{
 				margin: 0,
-				fontSize: "14px",
-				textAlign: "center",
+				"font-size": "14px",
+				"text-align": "center",
 				color: "var(--text-secondary)",
-				maxWidth: "100%",
+				"max-width": "100%",
 			}}
 		>
-			{children}
+			{props.children}
 		</p>
 	);
 }

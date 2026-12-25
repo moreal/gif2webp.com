@@ -1,14 +1,16 @@
-export function Container({ children }: React.PropsWithChildren) {
+import type { ParentProps } from "solid-js";
+
+export function Container(props: ParentProps) {
 	return (
 		<div
 			style={{
 				display: "flex",
-				flexDirection: "column",
-				alignItems: "center",
+				"flex-direction": "column",
+				"align-items": "center",
 				width: "100%",
 			}}
 		>
-			{children}
+			{props.children}
 		</div>
 	);
 }

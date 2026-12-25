@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Footer } from "./Footer";
 import { MockLanguageProvider } from "../__mocks__/mockContexts";
 

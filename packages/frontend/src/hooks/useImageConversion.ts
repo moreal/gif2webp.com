@@ -1,8 +1,8 @@
-import { useState, useCallback, useEffect, useRef } from "react";
+import { type Accessor, createSignal, onSettled } from "solid-js";
 
 export type ConversionStatus = "idle" | "converting" | "converted" | "error";
 
-interface ConversionState {
+export interface ConversionState {
 	status: ConversionStatus;
 	error: string | null;
 	convertedData: Uint8Array | null;
@@ -10,8 +10,9 @@ interface ConversionState {
 	progress: string;
 }
 
-export function useImageConversion(fileData: Uint8Array) {
-	const [state, setState] = useState<ConversionState>({
+/** Converts the file as soon as the component using this hook is ready. */
+export function useImageConversion(fileData: Accessor<Uint8Array>) {
+	const [state, setState] = createSignal<ConversionState>({
 		status: "idle",
 		error: null,
 		convertedData: null,
@@ -19,11 +20,25 @@ export function useImageConversion(fileData: Uint8Array) {
 		progress: "",
 	});
 
-	const workerRef = useRef<Worker | null>(null);
+	const update = (changes: Partial<ConversionState>) =>
+		setState((prev) => ({ ...prev, ...changes }));
 
-	// Create worker inside useEffect so cleanup properly handles StrictMode double-mount
-	useEffect(() => {
-		const worker = new Worker(
+	let worker: Worker | undefined;
+
+	const startConversion = () => {
+		if (!worker) return;
+
+		update({ status: "converting", error: null, progress: "Converting..." });
+		worker.postMessage(fileData());
+	};
+
+	const retry = () => {
+		update({ convertedData: null, convertedSize: 0 });
+		startConversion();
+	};
+
+	onSettled(() => {
+		worker = new Worker(
 			new URL("../workers/conversion.worker.ts", import.meta.url),
 			{ type: "module" },
 		);
@@ -31,74 +46,29 @@ export function useImageConversion(fileData: Uint8Array) {
 			const { type, data, error } = event.data;
 
 			if (type === "success") {
-				setState((prev) => ({
-					...prev,
+				update({
 					progress: "Conversion complete",
 					convertedData: data,
 					convertedSize: data.byteLength,
 					status: "converted",
-				}));
+				});
 			} else if (type === "error") {
-				setState((prev) => ({
-					...prev,
-					error: error,
-					status: "error",
-				}));
+				update({ error, status: "error" });
 			} else if (type === "progress") {
-				setState((prev) => ({ ...prev, progress: data }));
+				update({ progress: data });
 			}
 		};
 		worker.onerror = (error) => {
 			console.error("[Conversion] Worker error:", error);
-			setState((prev) => ({
-				...prev,
-				error: "Worker failed to load",
-				status: "error",
-			}));
+			update({ error: "Worker failed to load", status: "error" });
 		};
-		workerRef.current = worker;
+		startConversion();
 
 		return () => {
-			worker.terminate();
-			workerRef.current = null;
+			worker?.terminate();
+			worker = undefined;
 		};
-	}, []);
+	});
 
-	const convert = useCallback(() => {
-		if (!workerRef.current) return;
-
-		setState((prev) => ({
-			...prev,
-			status: "converting",
-			error: null,
-			progress: "Converting...",
-		}));
-
-		workerRef.current.postMessage(fileData);
-	}, [fileData]);
-
-	useEffect(() => {
-		if (state.status === "idle") {
-			convert();
-		}
-	}, [state.status, convert]);
-
-	const retry = useCallback(() => {
-		setState((prev) => ({
-			...prev,
-			status: "idle",
-			convertedData: null,
-			convertedSize: 0,
-		}));
-	}, []);
-
-	const startConversion = useCallback(() => {
-		convert();
-	}, [convert]);
-
-	return {
-		...state,
-		retry,
-		startConversion,
-	};
+	return { state, retry, startConversion };
 }

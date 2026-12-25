@@ -30,7 +30,7 @@ type DocumentStrings = {
 	// leading space to anchor on.
 	structuredDataDescription: string;
 	// Raw HTML for the <noscript> fallback. Contains a link, so it is
-	// hand-escaped markup and must never be passed through React.
+	// hand-escaped markup and must never be passed through Solid.
 	noscriptHtml: string;
 };
 

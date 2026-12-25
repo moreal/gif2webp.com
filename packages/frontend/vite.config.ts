@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import isolation from "./.vite/plugins/isolation"
+import solid from '@solidjs/vite-plugin'
+import isolation from "./.vite/plugins/isolation.ts"
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -23,7 +23,8 @@ export default defineConfig({
     }
   },
   plugins: [
-    react(),
+    // Compiles for hydration: scripts/prerender.mjs renders the pages at build time.
+    solid({ ssr: true }),
     isolation(),
   ],
   optimizeDeps: {

@@ -1,3 +1,4 @@
+import { Show } from "solid-js";
 import type { ConversionStatus } from "../hooks/useImageConversion";
 import { useLanguage } from "../hooks/useLanguage";
 import { ConversionButton } from "./ui/ConversionButton";
@@ -11,28 +12,27 @@ export interface ConversionControlsProps {
 	onConvert: () => void;
 }
 
-export function ConversionControls({
-	status,
-	fileSize,
-	onConvert,
-}: ConversionControlsProps) {
+export function ConversionControls(props: ConversionControlsProps) {
 	const { t } = useLanguage();
 
 	return (
 		<>
-			<MemoryWarning fileSize={fileSize} />
+			<MemoryWarning fileSize={props.fileSize} />
 			<OptionsContainer>
-				{status === "converting" ? (
+				<Show
+					when={props.status === "converting"}
+					fallback={
+						<ConversionButton onClick={() => props.onConvert()}>
+							{t("conversion.button")}
+						</ConversionButton>
+					}
+				>
 					<ProgressIndicator
 						phase={t("conversion.converting")}
-						fileSize={fileSize}
+						fileSize={props.fileSize}
 						isComplete={false}
 					/>
-				) : (
-					<ConversionButton onClick={onConvert}>
-						{t("conversion.button")}
-					</ConversionButton>
-				)}
+				</Show>
 			</OptionsContainer>
 		</>
 	);

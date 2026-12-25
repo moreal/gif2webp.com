@@ -1,7 +1,9 @@
-export function EmphasisText({ children }: React.PropsWithChildren) {
+import type { ParentProps } from "solid-js";
+
+export function EmphasisText(props: ParentProps) {
 	return (
-		<ins style={{ fontWeight: 600 }}>
-			<b>{children}</b>
+		<ins style={{ "font-weight": 600 }}>
+			<b>{props.children}</b>
 		</ins>
 	);
 }

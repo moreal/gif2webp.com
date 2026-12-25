@@ -267,6 +267,8 @@ test.describe("about dialog", () => {
 
 		await page.getByRole("button", { name: "About" }).click();
 		await expect(dialog).toBeVisible();
+		// The dialog starts listening for outside clicks a tick after it opens.
+		await page.waitForTimeout(100);
 		await page.mouse.click(5, 5);
 		await expect(dialog).toHaveCount(0);
 		await page.mouse.move(0, 0);
@@ -523,6 +525,27 @@ test.describe("conversion", () => {
 		expect(await getWorkers(page)).toEqual([
 			{ received: 1, terminated: false },
 			{ received: 1, terminated: true },
+		]);
+	});
+
+	test("deleting a file keeps the results of the files after it", async ({
+		page,
+	}) => {
+		await stubConversionWorker(page);
+		await openApp(page);
+		await upload(page, "same.gif", "same.gif", "dog.gif");
+		await answerFromWorker(page, 1, { type: "success", byteLength: 400 });
+		await answerFromWorker(page, 2, { type: "success", byteLength: 300 });
+		await page.getByRole("button", { name: "Delete image" }).first().click();
+
+		await expect(page.locator("main img")).toHaveCount(2);
+		await expect(
+			page.getByRole("button", { name: "Download WebP" }),
+		).toHaveCount(2);
+		expect(await getWorkers(page)).toEqual([
+			{ received: 1, terminated: true },
+			{ received: 1, terminated: false },
+			{ received: 1, terminated: false },
 		]);
 	});
 

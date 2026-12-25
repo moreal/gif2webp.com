@@ -11,7 +11,7 @@ describe("ConversionControls", () => {
 	};
 
 	it("should render convert button when status is idle", () => {
-		render(<ConversionControls {...defaultProps} />);
+		render(() => <ConversionControls {...defaultProps} />);
 
 		const button = screen.getByRole("button", {
 			name: /convert/i,
@@ -23,7 +23,9 @@ describe("ConversionControls", () => {
 		const onConvert = vi.fn();
 		const user = userEvent.setup();
 
-		render(<ConversionControls {...defaultProps} onConvert={onConvert} />);
+		render(() => (
+			<ConversionControls {...defaultProps} onConvert={onConvert} />
+		));
 
 		const button = screen.getByRole("button", {
 			name: /convert/i,
@@ -34,7 +36,7 @@ describe("ConversionControls", () => {
 	});
 
 	it("should show progress indicator when status is converting", () => {
-		render(<ConversionControls {...defaultProps} status="converting" />);
+		render(() => <ConversionControls {...defaultProps} status="converting" />);
 
 		expect(screen.getByText(/converting/i)).toBeInTheDocument();
 		expect(
@@ -43,25 +45,25 @@ describe("ConversionControls", () => {
 	});
 
 	it("should not show memory warning for files under 100MB", () => {
-		render(
-			<ConversionControls {...defaultProps} fileSize={50 * 1024 * 1024} />,
-		);
+		render(() => (
+			<ConversionControls {...defaultProps} fileSize={50 * 1024 * 1024} />
+		));
 
 		// Memory warning should not be present
 		expect(screen.queryByText(/warning/i)).not.toBeInTheDocument();
 	});
 
 	it("should show memory warning for files over 100MB", () => {
-		render(
-			<ConversionControls {...defaultProps} fileSize={150 * 1024 * 1024} />,
-		);
+		render(() => (
+			<ConversionControls {...defaultProps} fileSize={150 * 1024 * 1024} />
+		));
 
 		// Memory warning should be present (checking for size in MB)
 		expect(screen.getByText(/150/)).toBeInTheDocument();
 	});
 
 	it("should render Korean text when language is ko", () => {
-		render(<ConversionControls {...defaultProps} />, { language: "ko" });
+		render(() => <ConversionControls {...defaultProps} />, { language: "ko" });
 
 		expect(
 			screen.getByRole("button", { name: "WebP로 변환" }),

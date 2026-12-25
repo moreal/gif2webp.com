@@ -1,5 +1,5 @@
-import type { Preview } from '@storybook/react';
-import React from 'react';
+import { Show } from 'solid-js';
+import type { Preview } from 'storybook-solidjs-vite';
 import { ThemeProvider } from '../src/contexts/ThemeProvider';
 import { LanguageProvider } from '../src/contexts/LanguageProvider';
 import { MockThemeProvider } from '../src/__mocks__/mockContexts';
@@ -18,24 +18,24 @@ const preview: Preview = {
   },
   decorators: [
     (Story, { parameters: { mockTheme } }) => {
-      const page = (
+      const Page = () => (
         <LanguageProvider>
           <div style={{
             // The fonts that #root and :lang() give the app, for every language at once.
-            fontFamily: '"Noto Sans", "Noto Sans KR", "Noto Sans JP", "Noto Sans SC", sans-serif',
-            minHeight: '100vh',
+            'font-family': '"Noto Sans", "Noto Sans KR", "Noto Sans JP", "Noto Sans SC", sans-serif',
+            'min-height': '100vh',
             padding: '1rem',
-            backgroundColor: 'var(--bg-primary)',
+            'background-color': 'var(--bg-primary)',
             color: 'var(--text-primary)'
           }}>
             <Story />
           </div>
         </LanguageProvider>
       );
-      return mockTheme ? (
-        <MockThemeProvider {...mockTheme}>{page}</MockThemeProvider>
-      ) : (
-        <ThemeProvider>{page}</ThemeProvider>
+      return (
+        <Show when={mockTheme} fallback={<ThemeProvider><Page /></ThemeProvider>}>
+          <MockThemeProvider {...mockTheme}><Page /></MockThemeProvider>
+        </Show>
       );
     },
   ],

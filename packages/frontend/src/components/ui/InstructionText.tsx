@@ -1,3 +1,7 @@
-export function InstructionText({ children }: React.PropsWithChildren) {
-	return <p style={{ fontSize: "clamp(16px, 5vw, 20px)" }}>{children}</p>;
+import type { ParentProps } from "solid-js";
+
+export function InstructionText(props: ParentProps) {
+	return (
+		<p style={{ "font-size": "clamp(16px, 5vw, 20px)" }}>{props.children}</p>
+	);
 }
