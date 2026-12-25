@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { ThemeToggle } from "./ThemeToggle";
-import { MockThemeProvider } from "../__mocks__/mockContexts";
 
 const meta = {
 	title: "UI/ThemeToggle",
@@ -28,14 +27,8 @@ export const Default: Story = {
 
 // Light 테마 상태
 export const LightTheme: Story = {
-	decorators: [
-		(Story) => (
-			<MockThemeProvider theme="light" themeSource="user">
-				<Story />
-			</MockThemeProvider>
-		),
-	],
 	parameters: {
+		mockTheme: { theme: "light", themeSource: "user" },
 		docs: {
 			description: {
 				story: "Theme toggle in light mode showing sun icon",
@@ -46,14 +39,8 @@ export const LightTheme: Story = {
 
 // Dark 테마 상태
 export const DarkTheme: Story = {
-	decorators: [
-		(Story) => (
-			<MockThemeProvider theme="dark" themeSource="user">
-				<Story />
-			</MockThemeProvider>
-		),
-	],
 	parameters: {
+		mockTheme: { theme: "dark", themeSource: "user" },
 		docs: {
 			description: {
 				story: "Theme toggle in dark mode showing moon icon",
@@ -64,14 +51,8 @@ export const DarkTheme: Story = {
 
 // System 테마 상태 (Light)
 export const WithSystemPreference: Story = {
-	decorators: [
-		(Story) => (
-			<MockThemeProvider theme="light" themeSource="system">
-				<Story />
-			</MockThemeProvider>
-		),
-	],
 	parameters: {
+		mockTheme: { theme: "light", themeSource: "system" },
 		docs: {
 			description: {
 				story:
@@ -83,14 +64,8 @@ export const WithSystemPreference: Story = {
 
 // System 테마 상태 (Dark) - 신규 추가
 export const DarkWithSystemPreference: Story = {
-	decorators: [
-		(Story) => (
-			<MockThemeProvider theme="dark" themeSource="system">
-				<Story />
-			</MockThemeProvider>
-		),
-	],
 	parameters: {
+		mockTheme: { theme: "dark", themeSource: "system" },
 		docs: {
 			description: {
 				story: "Dark theme with system preference indicator",
