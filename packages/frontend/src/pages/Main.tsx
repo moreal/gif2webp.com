@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { createSignal } from "solid-js";
 import { Dropzone, type LoadedFile } from "../components/Dropzone";
 import { FileList } from "../components/FileList";
 import { Header } from "../components/Header";
@@ -7,7 +7,7 @@ import { ErrorBoundary } from "../components/ErrorBoundary";
 import { config } from "../config/conversion";
 
 function Main() {
-	const [files, setFiles] = useState<LoadedFile[]>([]);
+	const [files, setFiles] = createSignal<LoadedFile[]>([]);
 
 	const handleUpload = async (uploadedFiles: LoadedFile[]) => {
 		const validFiles = uploadedFiles.filter(
@@ -16,9 +16,9 @@ function Main() {
 		setFiles((prevFiles) => [...prevFiles, ...validFiles]);
 	};
 
-	const handleDelete = useCallback((index: number) => {
+	const handleDelete = (index: number) => {
 		setFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
-	}, []);
+	};
 
 	return (
 		<ErrorBoundary>
@@ -26,47 +26,47 @@ function Main() {
 				style={{
 					height: "100%",
 					display: "flex",
-					flexDirection: "column",
+					"flex-direction": "column",
 				}}
 			>
 				<div
 					style={{
 						flex: 1,
 						display: "flex",
-						flexDirection: "column",
-						alignItems: "center",
-						justifyContent: "center",
+						"flex-direction": "column",
+						"align-items": "center",
+						"justify-content": "center",
 						width: "100%",
-						boxSizing: "border-box",
+						"box-sizing": "border-box",
 					}}
 				>
 					<Header />
 					<main
 						style={{
 							display: "flex",
-							flexDirection: "column",
-							alignItems: "center",
-							justifyContent: "center",
-							minHeight: 0,
+							"flex-direction": "column",
+							"align-items": "center",
+							"justify-content": "center",
+							"min-height": 0,
 							padding: "1rem",
 							width: "100%",
-							boxSizing: "border-box",
+							"box-sizing": "border-box",
 						}}
 					>
 						<div
 							style={{
 								display: "flex",
-								flexDirection: "column",
-								alignItems: "center",
+								"flex-direction": "column",
+								"align-items": "center",
 								gap: "2rem",
 								width: "100%",
-								maxWidth: "1200px",
-								boxSizing: "border-box",
+								"max-width": "1200px",
+								"box-sizing": "border-box",
 							}}
 						>
 							<Dropzone onUpload={handleUpload} />
 							<div style={{ width: "100%" }}>
-								<FileList files={files} onDelete={handleDelete} />
+								<FileList files={files()} onDelete={handleDelete} />
 							</div>
 						</div>
 					</main>

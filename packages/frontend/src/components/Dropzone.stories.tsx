@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { fn } from "storybook/test";
 import { Dropzone } from "./Dropzone";
 import { MockLanguageProvider } from "../__mocks__/mockContexts";
@@ -15,7 +15,7 @@ const meta = {
 	},
 	decorators: [
 		(Story) => (
-			<div style={{ width: "600px", maxWidth: "90vw" }}>
+			<div style={{ width: "600px", "max-width": "90vw" }}>
 				<Story />
 			</div>
 		),

@@ -1,33 +1,34 @@
-import { forwardRef } from "react";
-import { Button } from "@base-ui/react/button";
+import type { JSX } from "@solidjs/web";
+import type { ParentProps } from "solid-js";
 
-export const ConversionButton = forwardRef<
-	HTMLButtonElement,
-	React.ButtonHTMLAttributes<HTMLButtonElement> & React.PropsWithChildren
->(({ children, disabled, onClick, ...props }, ref) => (
-	<Button
-		ref={ref}
-		disabled={disabled}
-		onClick={onClick}
-		aria-busy={disabled}
-		className={disabled ? undefined : "conversion-button"}
-		style={{
-			padding: "12px 16px",
-			borderRadius: "4px",
-			border: "1px solid var(--text-primary)",
-			backgroundColor: "transparent",
-			color: "var(--text-primary)",
-			cursor: disabled ? "not-allowed" : "pointer",
-			opacity: disabled ? 0.5 : 1,
-			fontSize: "16px",
-			fontWeight: "500",
-			minWidth: "120px",
-			touchAction: "manipulation",
-		}}
-		{...props}
-	>
-		{children}
-	</Button>
-));
+interface ConversionButtonProps extends ParentProps {
+	disabled?: boolean;
+	onClick: JSX.EventHandler<HTMLButtonElement, MouseEvent>;
+}
 
-ConversionButton.displayName = "ConversionButton";
+export function ConversionButton(props: ConversionButtonProps) {
+	return (
+		<button
+			type="button"
+			disabled={props.disabled}
+			onClick={(event) => props.onClick(event)}
+			aria-busy={props.disabled ? "true" : undefined}
+			class={{ "conversion-button": !props.disabled }}
+			style={{
+				padding: "12px 16px",
+				"border-radius": "4px",
+				border: "1px solid var(--text-primary)",
+				"background-color": "transparent",
+				color: "var(--text-primary)",
+				cursor: props.disabled ? "not-allowed" : "pointer",
+				opacity: props.disabled ? 0.5 : 1,
+				"font-size": "16px",
+				"font-weight": "500",
+				"min-width": "120px",
+				"touch-action": "manipulation",
+			}}
+		>
+			{props.children}
+		</button>
+	);
+}

@@ -1,8 +1,5 @@
+import { useContext } from "solid-js";
 import { LanguageContext } from "../contexts/LanguageContext";
-import { createContextHook } from "./createContextHook";
 
-export const useLanguage = createContextHook(
-	LanguageContext,
-	"useLanguage",
-	"LanguageProvider",
-);
+/** Throws when used outside a LanguageProvider. */
+export const useLanguage = () => useContext(LanguageContext);

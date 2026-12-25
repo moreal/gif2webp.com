@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { Show } from "solid-js";
 import { formatFileSize } from "../utils/fileUtils";
 import { useLanguage } from "../hooks/useLanguage";
 
@@ -10,73 +10,65 @@ interface ProgressIndicatorProps {
 	isComplete?: boolean;
 }
 
-export function ProgressIndicator({
-	phase,
-	fileSize,
-	originalSize,
-	convertedSize,
-	isComplete,
-}: ProgressIndicatorProps) {
+export function ProgressIndicator(props: ProgressIndicatorProps) {
 	const { t } = useLanguage();
 
-	// Determine which display mode to use
-	const showComparison =
-		originalSize !== undefined && convertedSize !== undefined;
+	const sizeDisplay = () => {
+		const { originalSize, convertedSize } = props;
 
-	const sizeDisplay = useMemo(() => {
-		if (showComparison) {
+		if (originalSize !== undefined && convertedSize !== undefined) {
 			// Show size comparison with reduction percentage
-			const formattedOriginal = formatFileSize(originalSize);
-			const formattedConverted = formatFileSize(convertedSize);
-			const reductionPercentage = Math.round(
-				((originalSize - convertedSize) / originalSize) * 100,
-			);
-
 			return t("conversion.sizeComparison", {
-				original: formattedOriginal,
-				converted: formattedConverted,
-				percentage: reductionPercentage,
+				original: formatFileSize(originalSize),
+				converted: formatFileSize(convertedSize),
+				percentage: Math.round(
+					((originalSize - convertedSize) / originalSize) * 100,
+				),
 			});
 		}
 		// Fallback to single file size display
-		const formattedSize = formatFileSize(fileSize ?? 0);
-		return t("conversion.fileSize", { size: formattedSize });
-	}, [showComparison, originalSize, convertedSize, fileSize, t]);
+		return t("conversion.fileSize", {
+			size: formatFileSize(props.fileSize ?? 0),
+		});
+	};
 
 	return (
 		<div
 			style={{
 				display: "flex",
-				flexDirection: "column",
-				alignItems: "center",
+				"flex-direction": "column",
+				"align-items": "center",
 				gap: "8px",
 				margin: "12px 0",
 				width: "100%",
 				padding: "0 5px",
-				boxSizing: "border-box",
+				"box-sizing": "border-box",
 			}}
 		>
 			<div
 				style={{
 					display: "flex",
-					alignItems: "center",
-					justifyContent: "center",
+					"align-items": "center",
+					"justify-content": "center",
 					gap: "8px",
-					flexWrap: "wrap",
+					"flex-wrap": "wrap",
 				}}
 			>
-				{!isComplete ? (
-					<div
-						style={{
-							width: "16px",
-							height: "16px",
-							border: "2px solid currentColor",
-							borderRadius: "50%",
-							borderRightColor: "transparent",
-							animation: "spin 1s linear infinite",
-						}}
-					/>
-				) : (
+				<Show
+					when={props.isComplete}
+					fallback={
+						<div
+							style={{
+								width: "16px",
+								height: "16px",
+								border: "2px solid currentColor",
+								"border-radius": "50%",
+								"border-right-color": "transparent",
+								animation: "spin 1s linear infinite",
+							}}
+						/>
+					}
+				>
 					<span
 						style={{
 							display: "inline-block",
@@ -86,25 +78,25 @@ export function ProgressIndicator({
 					>
 						✓
 					</span>
-				)}
+				</Show>
 				<span
 					style={{
-						fontSize: "14px",
-						textAlign: "center",
+						"font-size": "14px",
+						"text-align": "center",
 					}}
 				>
-					{phase}
+					{props.phase}
 				</span>
 			</div>
 			<span
 				style={{
-					fontSize: "12px",
+					"font-size": "12px",
 					opacity: 0.7,
-					textAlign: "center",
-					fontVariantNumeric: "tabular-nums",
+					"text-align": "center",
+					"font-variant-numeric": "tabular-nums",
 				}}
 			>
-				{sizeDisplay}
+				{sizeDisplay()}
 			</span>
 		</div>
 	);

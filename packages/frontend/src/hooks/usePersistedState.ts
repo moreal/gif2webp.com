@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { createEffect, createSignal, onSettled } from "solid-js";
 
 /**
  * Reads a value from localStorage with validation and error handling
@@ -65,38 +65,33 @@ export function usePersistedState<T extends string>(
 ) {
 	// The first render must not read localStorage: it is unavailable during
 	// build-time prerendering, and the first client render has to match the
-	// prerendered HTML. The stored value is applied by the effect below.
-	const [state, setState] = useState<T>(defaultValue);
+	// prerendered HTML. The stored value is applied once that has settled.
+	const [state, setState] = createSignal<T>(() => defaultValue);
 
-	useEffect(() => {
-		setState(readFromLocalStorage(key, defaultValue, validate));
-	}, [key, defaultValue, validate]);
-
-	useEffect(() => {
+	createEffect(state, (value) => {
 		const handler = setTimeout(() => {
 			try {
-				localStorage.setItem(key, state);
+				localStorage.setItem(key, value);
 			} catch (error) {
 				console.error(`Error writing to localStorage key "${key}":`, error);
 			}
 		}, 200);
 
 		return () => clearTimeout(handler);
-	}, [key, state]);
+	});
 
-	useEffect(() => {
-		const handleStorageChange = (e: StorageEvent) => {
-			if (e.newValue !== null) {
-				if (validate(e.newValue)) {
-					setState(e.newValue as T);
-				}
-			} else {
-				setState(defaultValue);
+	onSettled(() => {
+		setState(() => readFromLocalStorage(key, defaultValue, validate));
+
+		return subscribeStorage(key, (e) => {
+			const { newValue } = e;
+			if (newValue === null) {
+				setState(() => defaultValue);
+			} else if (validate(newValue)) {
+				setState(() => newValue);
 			}
-		};
-
-		return subscribeStorage(key, handleStorageChange);
-	}, [key, defaultValue, validate]);
+		});
+	});
 
 	return [state, setState] as const;
 }

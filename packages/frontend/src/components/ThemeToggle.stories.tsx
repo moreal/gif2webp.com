@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { ThemeToggle } from "./ThemeToggle";
 
 const meta = {

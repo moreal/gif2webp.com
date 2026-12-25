@@ -1,4 +1,4 @@
-import { useEffect, useCallback, useMemo } from "react";
+import { createEffect, createMemo, type ParentProps } from "solid-js";
 import { usePersistedState } from "../hooks/usePersistedState";
 import { useSystemTheme } from "../hooks/useSystemTheme";
 import type { Theme } from "../types/theme";
@@ -13,7 +13,7 @@ const isRawTheme = (value: string): value is RawTheme =>
 const getOppositeTheme = (theme: Theme): Theme =>
 	theme === "dark" ? "light" : "dark";
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
+export function ThemeProvider(props: ParentProps) {
 	const systemTheme = useSystemTheme();
 	const [rawTheme, setRawTheme] = usePersistedState<RawTheme>(
 		THEME_STORAGE_KEY,
@@ -21,35 +21,32 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 		isRawTheme,
 	);
 
-	const themeSource: "system" | "user" =
-		rawTheme === "system" ? "system" : "user";
-	const theme = rawTheme === "system" ? systemTheme : rawTheme;
+	const themeSource = () => (rawTheme() === "system" ? "system" : "user");
+	const theme = createMemo<Theme>(() => {
+		const raw = rawTheme();
+		return raw === "system" ? systemTheme() : raw;
+	});
+	const nextTheme = () => getOppositeTheme(theme());
 
-	const nextTheme = getOppositeTheme(theme);
-	const toggleTheme = useCallback(() => {
+	const toggleTheme = () => {
 		// Disable transitions during theme switch to prevent animation flash
 		document.body.classList.add("theme-switching");
-		setRawTheme(nextTheme);
+		setRawTheme(nextTheme());
 		// Re-enable transitions after theme is applied
 		requestAnimationFrame(() => {
 			requestAnimationFrame(() => {
 				document.body.classList.remove("theme-switching");
 			});
 		});
-	}, [nextTheme, setRawTheme]);
+	};
 
-	useEffect(() => {
-		document.documentElement.setAttribute("data-theme", theme);
-	}, [theme]);
-
-	const contextValue = useMemo(
-		() => ({ theme, themeSource, nextTheme, toggleTheme }),
-		[theme, themeSource, nextTheme, toggleTheme],
-	);
+	createEffect(theme, (current) => {
+		document.documentElement.setAttribute("data-theme", current);
+	});
 
 	return (
-		<ThemeContext.Provider value={contextValue}>
-			{children}
-		</ThemeContext.Provider>
+		<ThemeContext value={{ theme, themeSource, nextTheme, toggleTheme }}>
+			{props.children}
+		</ThemeContext>
 	);
 }

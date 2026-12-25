@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "../test/utils";
 import { Converter } from "./Converter";
+import { createMockImageConversion } from "../test/mocks";
 import type { LoadedFile } from "../utils/fileUtils";
 import * as useImageConversionModule from "../hooks/useImageConversion";
 import userEvent from "@testing-library/user-event";
@@ -28,16 +29,18 @@ describe("Converter", () => {
 
 	describe("idle state", () => {
 		it("should render convert button when status is idle", () => {
-			mockUseImageConversion.mockReturnValue({
-				status: "idle",
-				error: null,
-				convertedData: null,
-				progress: "",
-				retry: vi.fn(),
-				startConversion: vi.fn(),
-			});
+			mockUseImageConversion.mockReturnValue(
+				createMockImageConversion({
+					status: "idle",
+					error: null,
+					convertedData: null,
+					progress: "",
+					retry: vi.fn(),
+					startConversion: vi.fn(),
+				}),
+			);
 
-			render(<Converter file={mockFile} />);
+			render(() => <Converter file={mockFile} />);
 
 			expect(
 				screen.getByRole("button", { name: /convert/i }),
@@ -46,17 +49,19 @@ describe("Converter", () => {
 
 		it("should call startConversion when convert button is clicked", async () => {
 			const startConversion = vi.fn();
-			mockUseImageConversion.mockReturnValue({
-				status: "idle",
-				error: null,
-				convertedData: null,
-				progress: "",
-				retry: vi.fn(),
-				startConversion,
-			});
+			mockUseImageConversion.mockReturnValue(
+				createMockImageConversion({
+					status: "idle",
+					error: null,
+					convertedData: null,
+					progress: "",
+					retry: vi.fn(),
+					startConversion,
+				}),
+			);
 
 			const user = userEvent.setup();
-			render(<Converter file={mockFile} />);
+			render(() => <Converter file={mockFile} />);
 
 			const button = screen.getByRole("button", { name: /convert/i });
 			await user.click(button);
@@ -67,16 +72,18 @@ describe("Converter", () => {
 
 	describe("converting state", () => {
 		it("should show progress indicator when status is converting", () => {
-			mockUseImageConversion.mockReturnValue({
-				status: "converting",
-				error: null,
-				convertedData: null,
-				progress: "50%",
-				retry: vi.fn(),
-				startConversion: vi.fn(),
-			});
+			mockUseImageConversion.mockReturnValue(
+				createMockImageConversion({
+					status: "converting",
+					error: null,
+					convertedData: null,
+					progress: "50%",
+					retry: vi.fn(),
+					startConversion: vi.fn(),
+				}),
+			);
 
-			render(<Converter file={mockFile} />);
+			render(() => <Converter file={mockFile} />);
 
 			expect(screen.getByText(/converting/i)).toBeInTheDocument();
 			expect(
@@ -87,16 +94,18 @@ describe("Converter", () => {
 
 	describe("converted state", () => {
 		it("should show download button when conversion is complete", () => {
-			mockUseImageConversion.mockReturnValue({
-				status: "converted",
-				error: null,
-				convertedData: new Uint8Array([1, 2, 3]),
-				progress: "100%",
-				retry: vi.fn(),
-				startConversion: vi.fn(),
-			});
+			mockUseImageConversion.mockReturnValue(
+				createMockImageConversion({
+					status: "converted",
+					error: null,
+					convertedData: new Uint8Array([1, 2, 3]),
+					progress: "100%",
+					retry: vi.fn(),
+					startConversion: vi.fn(),
+				}),
+			);
 
-			render(<Converter file={mockFile} />);
+			render(() => <Converter file={mockFile} />);
 
 			expect(
 				screen.getByRole("button", { name: /download/i }),
@@ -106,17 +115,19 @@ describe("Converter", () => {
 
 		it("should call custom onDownload handler when provided", async () => {
 			const onDownload = vi.fn();
-			mockUseImageConversion.mockReturnValue({
-				status: "converted",
-				error: null,
-				convertedData: new Uint8Array([1, 2, 3]),
-				progress: "100%",
-				retry: vi.fn(),
-				startConversion: vi.fn(),
-			});
+			mockUseImageConversion.mockReturnValue(
+				createMockImageConversion({
+					status: "converted",
+					error: null,
+					convertedData: new Uint8Array([1, 2, 3]),
+					progress: "100%",
+					retry: vi.fn(),
+					startConversion: vi.fn(),
+				}),
+			);
 
 			const user = userEvent.setup();
-			render(<Converter file={mockFile} onDownload={onDownload} />);
+			render(() => <Converter file={mockFile} onDownload={onDownload} />);
 
 			const button = screen.getByRole("button", { name: /download/i });
 			await user.click(button);
@@ -134,17 +145,21 @@ describe("Converter", () => {
 				file: new File(["test"], "animation.gif", { type: "image/gif" }),
 			};
 
-			mockUseImageConversion.mockReturnValue({
-				status: "converted",
-				error: null,
-				convertedData: new Uint8Array([1, 2, 3]),
-				progress: "100%",
-				retry: vi.fn(),
-				startConversion: vi.fn(),
-			});
+			mockUseImageConversion.mockReturnValue(
+				createMockImageConversion({
+					status: "converted",
+					error: null,
+					convertedData: new Uint8Array([1, 2, 3]),
+					progress: "100%",
+					retry: vi.fn(),
+					startConversion: vi.fn(),
+				}),
+			);
 
 			const user = userEvent.setup();
-			render(<Converter file={fileWithExtension} onDownload={onDownload} />);
+			render(() => (
+				<Converter file={fileWithExtension} onDownload={onDownload} />
+			));
 
 			const button = screen.getByRole("button", { name: /download/i });
 			await user.click(button);
@@ -159,16 +174,18 @@ describe("Converter", () => {
 	describe("error state", () => {
 		it("should show error message and retry button when status is error", () => {
 			const errorMessage = "Conversion failed";
-			mockUseImageConversion.mockReturnValue({
-				status: "error",
-				error: errorMessage,
-				convertedData: null,
-				progress: "",
-				retry: vi.fn(),
-				startConversion: vi.fn(),
-			});
+			mockUseImageConversion.mockReturnValue(
+				createMockImageConversion({
+					status: "error",
+					error: errorMessage,
+					convertedData: null,
+					progress: "",
+					retry: vi.fn(),
+					startConversion: vi.fn(),
+				}),
+			);
 
-			render(<Converter file={mockFile} />);
+			render(() => <Converter file={mockFile} />);
 
 			expect(screen.getByText(errorMessage)).toBeInTheDocument();
 			expect(
@@ -178,17 +195,19 @@ describe("Converter", () => {
 
 		it("should call retry when retry button is clicked", async () => {
 			const retry = vi.fn();
-			mockUseImageConversion.mockReturnValue({
-				status: "error",
-				error: "Error",
-				convertedData: null,
-				progress: "",
-				retry,
-				startConversion: vi.fn(),
-			});
+			mockUseImageConversion.mockReturnValue(
+				createMockImageConversion({
+					status: "error",
+					error: "Error",
+					convertedData: null,
+					progress: "",
+					retry,
+					startConversion: vi.fn(),
+				}),
+			);
 
 			const user = userEvent.setup();
-			render(<Converter file={mockFile} />);
+			render(() => <Converter file={mockFile} />);
 
 			const button = screen.getByRole("button", { name: /retry/i });
 			await user.click(button);

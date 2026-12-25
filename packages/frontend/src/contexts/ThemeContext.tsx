@@ -1,13 +1,13 @@
-import { createContext } from "react";
+import { type Accessor, createContext } from "solid-js";
 import type { Theme } from "../types/theme";
 
-type ThemeSource = "user" | "system";
+export type ThemeSource = "user" | "system";
 
 interface ThemeContextType {
-	theme: Theme;
-	themeSource: ThemeSource;
-	nextTheme: Theme;
+	theme: Accessor<Theme>;
+	themeSource: Accessor<ThemeSource>;
+	nextTheme: Accessor<Theme>;
 	toggleTheme: () => void;
 }
 
-export const ThemeContext = createContext<ThemeContextType | null>(null);
+export const ThemeContext = createContext<ThemeContextType>();

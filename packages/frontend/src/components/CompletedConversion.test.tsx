@@ -11,7 +11,7 @@ describe("CompletedConversion", () => {
 	};
 
 	it("should render download button", () => {
-		render(<CompletedConversion {...defaultProps} />);
+		render(() => <CompletedConversion {...defaultProps} />);
 
 		const button = screen.getByRole("button", {
 			name: /download/i,
@@ -23,7 +23,9 @@ describe("CompletedConversion", () => {
 		const onDownload = vi.fn();
 		const user = userEvent.setup();
 
-		render(<CompletedConversion {...defaultProps} onDownload={onDownload} />);
+		render(() => (
+			<CompletedConversion {...defaultProps} onDownload={onDownload} />
+		));
 
 		const button = screen.getByRole("button", {
 			name: /download/i,
@@ -34,13 +36,13 @@ describe("CompletedConversion", () => {
 	});
 
 	it("should show completion message", () => {
-		render(<CompletedConversion {...defaultProps} />);
+		render(() => <CompletedConversion {...defaultProps} />);
 
 		expect(screen.getByText(/complete/i)).toBeInTheDocument();
 	});
 
 	it("should render Korean text when language is ko", () => {
-		render(<CompletedConversion {...defaultProps} />, { language: "ko" });
+		render(() => <CompletedConversion {...defaultProps} />, { language: "ko" });
 
 		expect(screen.getByText("변환 완료")).toBeInTheDocument();
 		expect(

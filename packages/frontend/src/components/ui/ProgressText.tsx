@@ -1,14 +1,16 @@
-export function ProgressText({ children }: React.PropsWithChildren) {
+import type { ParentProps } from "solid-js";
+
+export function ProgressText(props: ParentProps) {
 	return (
 		<p
 			style={{
 				margin: "8px 0",
-				fontSize: "14px",
+				"font-size": "14px",
 				color: "var(--text-secondary)",
-				textAlign: "center",
+				"text-align": "center",
 			}}
 		>
-			{children}
+			{props.children}
 		</p>
 	);
 }

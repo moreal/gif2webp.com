@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { createEffect, createSignal, For } from "solid-js";
 import { useLanguage } from "../hooks/useLanguage";
 import {
 	LANGUAGE_CODES,
@@ -6,9 +6,9 @@ import {
 	languagePath,
 } from "../config/i18n";
 
-const dropdownArrow = (
+const DropdownArrow = () => (
 	<svg
-		className="language-select-chevron"
+		class="language-select-chevron"
 		width="12"
 		height="6"
 		viewBox="0 0 12 6"
@@ -30,60 +30,65 @@ const dropdownArrow = (
 // while collapsed.
 export function LanguageSelect() {
 	const { language, setLanguage, t } = useLanguage();
-	const detailsRef = useRef<HTMLDetailsElement>(null);
-	const summaryRef = useRef<HTMLElement>(null);
-	const [open, setOpen] = useState(false);
+	let details: HTMLDetailsElement | undefined;
+	let summary: HTMLElement | undefined;
+	const [open, setOpen] = createSignal(false);
 
 	const close = () => {
-		if (detailsRef.current) detailsRef.current.open = false;
+		if (details) details.open = false;
 	};
 
-	useEffect(() => {
-		if (!open) return;
+	createEffect(open, (isOpen) => {
+		if (!isOpen) return;
 		const onPointerDown = (event: PointerEvent) => {
-			if (!detailsRef.current?.contains(event.target as Node)) close();
+			if (!details?.contains(event.target as Node)) close();
 		};
 		document.addEventListener("pointerdown", onPointerDown);
 		return () => document.removeEventListener("pointerdown", onPointerDown);
-	}, [open]);
+	});
 
 	return (
 		<details
-			ref={detailsRef}
-			className="language-select"
+			ref={(element) => {
+				details = element;
+			}}
+			class="language-select"
 			onToggle={(event) => setOpen(event.currentTarget.open)}
 			onKeyDown={(event) => {
-				if (event.key === "Escape" && detailsRef.current?.open) {
+				if (event.key === "Escape" && details?.open) {
 					event.stopPropagation();
 					close();
-					summaryRef.current?.focus();
+					summary?.focus();
 				}
 			}}
 		>
 			<summary
-				ref={summaryRef}
-				aria-label={`${t("footer.language")}: ${SUPPORTED_LANGUAGES[language].name}`}
+				ref={(element) => {
+					summary = element;
+				}}
+				aria-label={`${t("footer.language")}: ${SUPPORTED_LANGUAGES[language()].name}`}
 			>
-				<span lang={language}>{SUPPORTED_LANGUAGES[language].name}</span>
-				{dropdownArrow}
+				<span lang={language()}>{SUPPORTED_LANGUAGES[language()].name}</span>
+				<DropdownArrow />
 			</summary>
-			<nav aria-label={t("footer.language")} className="language-select-menu">
-				{LANGUAGE_CODES.map((code) => (
-					<a
-						key={code}
-						href={languagePath(code)}
-						hrefLang={code}
-						lang={code}
-						aria-current={code === language ? "page" : undefined}
-						onClick={(event) => {
-							event.preventDefault();
-							setLanguage(code);
-							close();
-						}}
-					>
-						{SUPPORTED_LANGUAGES[code].name}
-					</a>
-				))}
+			<nav aria-label={t("footer.language")} class="language-select-menu">
+				<For each={LANGUAGE_CODES}>
+					{(code) => (
+						<a
+							href={languagePath(code)}
+							hreflang={code}
+							lang={code}
+							aria-current={code === language() ? "page" : undefined}
+							onClick={(event) => {
+								event.preventDefault();
+								setLanguage(code);
+								close();
+							}}
+						>
+							{SUPPORTED_LANGUAGES[code].name}
+						</a>
+					)}
+				</For>
 			</nav>
 		</details>
 	);

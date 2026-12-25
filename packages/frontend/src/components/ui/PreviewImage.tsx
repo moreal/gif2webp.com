@@ -1,24 +1,20 @@
-export function PreviewImage({
-	src,
-	alt,
-	onError,
-}: {
+export function PreviewImage(props: {
 	src: string;
 	alt?: string;
 	onError?: () => void;
 }) {
 	return (
 		<img
-			src={src}
-			alt={alt || "Image preview"}
-			onError={onError}
+			src={props.src}
+			alt={props.alt || "Image preview"}
+			onError={() => props.onError?.()}
 			style={{
 				margin: 0,
 				width: "100px",
 				height: "100px",
-				objectFit: "cover",
-				borderRadius: "4px",
-				maxWidth: "100%",
+				"object-fit": "cover",
+				"border-radius": "4px",
+				"max-width": "100%",
 			}}
 			loading="lazy"
 		/>

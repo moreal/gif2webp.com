@@ -1,17 +1,18 @@
+import type { ParentProps } from "solid-js";
 import { COLORS } from "./colors";
 
-export function ErrorText({ children }: React.PropsWithChildren) {
+export function ErrorText(props: ParentProps) {
 	return (
 		<p
 			style={{
 				margin: 0,
 				color: COLORS.ERROR,
-				fontSize: "14px",
-				textAlign: "center",
+				"font-size": "14px",
+				"text-align": "center",
 				padding: "8px",
 			}}
 		>
-			{children}
+			{props.children}
 		</p>
 	);
 }

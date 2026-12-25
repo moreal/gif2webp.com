@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { createMemo, createSignal, onCleanup, Show } from "solid-js";
 import { Converter } from "./Converter";
 import type { LoadedFile } from "../utils/fileUtils";
 import { PreviewContainer } from "./ui/PreviewContainer";
@@ -16,55 +16,38 @@ interface ImagePreviewProps {
 	onDelete: () => void;
 }
 
-export function ImagePreview({
-	file: loadedFile,
-	onDelete,
-}: ImagePreviewProps) {
-	const [blobUrl, setBlobUrl] = useState<string | null>(null);
-	const [error, setError] = useState<string | null>(null);
-	const { file, data } = loadedFile;
+export function ImagePreview(props: ImagePreviewProps) {
+	const [hasError, setHasError] = createSignal(false);
 
-	useEffect(() => {
-		try {
-			const blob = new Blob([data], { type: file.type });
-			const url = URL.createObjectURL(blob);
-			setBlobUrl(url);
-			return () => {
-				URL.revokeObjectURL(url);
-			};
-		} catch {
-			setError(IMAGE_PREVIEW_ERROR);
-		}
-	}, [data, file.type]);
+	const blobUrl = createMemo(() => {
+		const { file, data } = props.file;
+		const url = URL.createObjectURL(new Blob([data], { type: file.type }));
+		onCleanup(() => URL.revokeObjectURL(url));
+		return url;
+	});
 
-	const filename =
-		file.name.length > MAX_FILENAME_DISPLAY_LENGTH
-			? `${file.name.substring(0, FILENAME_TRUNCATE_LENGTH)}...`
-			: file.name;
-
-	const handleImageError = useCallback(() => {
-		setError(IMAGE_PREVIEW_ERROR);
-	}, []);
-
-	if (error) {
-		return (
-			<PreviewContainer>
-				<DeleteButton onClick={onDelete} />
-				<ErrorText>{error}</ErrorText>
-				<FileName>{filename}</FileName>
-				<Converter file={loadedFile} />
-			</PreviewContainer>
-		);
-	}
+	const filename = () => {
+		const { name } = props.file.file;
+		return name.length > MAX_FILENAME_DISPLAY_LENGTH
+			? `${name.substring(0, FILENAME_TRUNCATE_LENGTH)}...`
+			: name;
+	};
 
 	return (
 		<PreviewContainer>
-			<DeleteButton onClick={onDelete} />
-			{blobUrl && (
-				<PreviewImage src={blobUrl} onError={handleImageError} alt={filename} />
-			)}
-			<FileName>{filename}</FileName>
-			<Converter file={loadedFile} />
+			<DeleteButton onClick={() => props.onDelete()} />
+			<Show
+				when={!hasError()}
+				fallback={<ErrorText>{IMAGE_PREVIEW_ERROR}</ErrorText>}
+			>
+				<PreviewImage
+					src={blobUrl()}
+					onError={() => setHasError(true)}
+					alt={filename()}
+				/>
+			</Show>
+			<FileName>{filename()}</FileName>
+			<Converter file={props.file} />
 		</PreviewContainer>
 	);
 }

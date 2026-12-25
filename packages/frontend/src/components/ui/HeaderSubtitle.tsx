@@ -1,17 +1,19 @@
-export function HeaderSubtitle({ children }: React.PropsWithChildren) {
+import type { ParentProps } from "solid-js";
+
+export function HeaderSubtitle(props: ParentProps) {
 	return (
 		<p
 			style={{
-				fontWeight: 200,
-				fontSize: "clamp(16px, 5vw, 20px)",
-				marginTop: 0,
-				textAlign: "center",
+				"font-weight": 200,
+				"font-size": "clamp(16px, 5vw, 20px)",
+				"margin-top": 0,
+				"text-align": "center",
 				padding: "0 10px",
-				lineHeight: 1.4,
-				textWrap: "balance",
+				"line-height": "1.4",
+				"text-wrap": "balance",
 			}}
 		>
-			{children}
+			{props.children}
 		</p>
 	);
 }

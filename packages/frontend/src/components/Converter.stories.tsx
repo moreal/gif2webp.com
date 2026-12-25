@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Converter } from "./Converter";
 import {
 	mockSmallFile,
@@ -16,7 +16,7 @@ const meta = {
 	tags: ["autodocs"],
 	decorators: [
 		(Story) => (
-			<div style={{ width: "500px", maxWidth: "95vw" }}>
+			<div style={{ width: "500px", "max-width": "95vw" }}>
 				<Story />
 			</div>
 		),

@@ -117,6 +117,7 @@ await build({
 try {
 	const {
 		render,
+		generateHydrationScript,
 		LANGUAGE_CODES,
 		DEFAULT_LANGUAGE,
 		languagePath,
@@ -156,7 +157,8 @@ try {
 		html = replaceOnce(html, '<html lang="en">', `<html lang="${lang}">`);
 		html = replaceRegion(html, "head", renderHeadLines(meta));
 		html = replaceRegion(html, "noscript", renderNoscriptLines(meta));
-		html = injectApp(html, await render(lang));
+		html = replaceOnce(html, "</head>", `${generateHydrationScript()}</head>`);
+		html = injectApp(html, render(lang));
 
 		const dir = path.join(distDir, languagePath(lang));
 		await mkdir(dir, { recursive: true });

@@ -8,13 +8,13 @@ export interface ConversionErrorProps {
 	onRetry: () => void;
 }
 
-export function ConversionError({ error, onRetry }: ConversionErrorProps) {
+export function ConversionError(props: ConversionErrorProps) {
 	const { t } = useLanguage();
 
 	return (
 		<ConversionErrorContainer>
-			<ErrorText>{error || t("conversion.error")}</ErrorText>
-			<ConversionButton onClick={onRetry}>
+			<ErrorText>{props.error || t("conversion.error")}</ErrorText>
+			<ConversionButton onClick={() => props.onRetry()}>
 				{t("conversion.retry")}
 			</ConversionButton>
 		</ConversionErrorContainer>

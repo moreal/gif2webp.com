@@ -1,21 +1,22 @@
+import type { ParentProps } from "solid-js";
 import { COLORS } from "./colors";
 
-export function WarningText({ children }: React.PropsWithChildren) {
+export function WarningText(props: ParentProps) {
 	return (
 		<p
 			style={{
 				margin: "8px 0",
-				fontSize: "14px",
+				"font-size": "14px",
 				color: COLORS.WARNING,
-				textAlign: "center",
+				"text-align": "center",
 				display: "flex",
-				alignItems: "center",
-				justifyContent: "center",
+				"align-items": "center",
+				"justify-content": "center",
 				gap: "4px",
-				flexWrap: "wrap",
+				"flex-wrap": "wrap",
 			}}
 		>
-			{children}
+			{props.children}
 		</p>
 	);
 }

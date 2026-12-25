@@ -1,8 +1,5 @@
+import { useContext } from "solid-js";
 import { ThemeContext } from "../contexts/ThemeContext";
-import { createContextHook } from "./createContextHook";
 
-export const useTheme = createContextHook(
-	ThemeContext,
-	"useTheme",
-	"ThemeProvider",
-);
+/** Throws when used outside a ThemeProvider. */
+export const useTheme = () => useContext(ThemeContext);

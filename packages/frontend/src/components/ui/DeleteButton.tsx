@@ -1,37 +1,31 @@
-import { forwardRef } from "react";
-import { Button } from "@base-ui/react/button";
-
-export const DeleteButton = forwardRef<
-	HTMLButtonElement,
-	{ onClick: () => void }
->(({ onClick }, ref) => (
-	<Button
-		ref={ref}
-		onClick={onClick}
-		aria-label="Delete image"
-		className="delete-button"
-		style={{
-			position: "absolute",
-			top: "-6px",
-			right: "-6px",
-			display: "flex",
-			alignItems: "center",
-			justifyContent: "center",
-			height: "36px",
-			width: "36px",
-			borderRadius: "50%",
-			border: "black solid 2px",
-			backgroundColor: "white",
-			cursor: "pointer",
-			color: "black",
-			fontWeight: "bold",
-			padding: 0,
-			fontSize: "14px",
-			touchAction: "manipulation",
-		}}
-	>
-		X
-	</Button>
-));
-
-DeleteButton.displayName = "DeleteButton";
+export function DeleteButton(props: { onClick: () => void }) {
+	return (
+		<button
+			type="button"
+			onClick={() => props.onClick()}
+			aria-label="Delete image"
+			class="delete-button"
+			style={{
+				position: "absolute",
+				top: "-6px",
+				right: "-6px",
+				display: "flex",
+				"align-items": "center",
+				"justify-content": "center",
+				height: "36px",
+				width: "36px",
+				"border-radius": "50%",
+				border: "black solid 2px",
+				"background-color": "white",
+				cursor: "pointer",
+				color: "black",
+				"font-weight": "bold",
+				padding: 0,
+				"font-size": "14px",
+				"touch-action": "manipulation",
+			}}
+		>
+			X
+		</button>
+	);
+}

@@ -1,18 +1,20 @@
-export function OptionsContainer({ children }: React.PropsWithChildren) {
+import type { ParentProps } from "solid-js";
+
+export function OptionsContainer(props: ParentProps) {
 	return (
 		<div
 			style={{
 				display: "flex",
-				alignItems: "center",
+				"align-items": "center",
 				gap: "16px",
-				marginBottom: "12px",
-				fontSize: "14px",
-				flexWrap: "wrap",
-				justifyContent: "center",
+				"margin-bottom": "12px",
+				"font-size": "14px",
+				"flex-wrap": "wrap",
+				"justify-content": "center",
 				width: "100%",
 			}}
 		>
-			{children}
+			{props.children}
 		</div>
 	);
 }

@@ -1,41 +1,43 @@
-export interface DropzoneContainerProps extends React.PropsWithChildren {
+import type { ComponentProps } from "@solidjs/web";
+import { omit } from "solid-js";
+
+export interface DropzoneContainerProps extends ComponentProps<"div"> {
 	isDragActive?: boolean;
 	isFocused?: boolean;
 }
 
-export function DropzoneContainer({
-	children,
-	isDragActive,
-	isFocused,
-	...props
-}: DropzoneContainerProps) {
+export function DropzoneContainer(props: DropzoneContainerProps) {
+	const rest = omit(props, "children", "isDragActive", "isFocused");
+
 	return (
 		<div
-			{...props}
+			{...rest}
 			style={{
-				borderColor: "var(--text-primary)",
-				borderStyle: "dashed",
-				borderSpacing: "8px",
-				borderWidth: "5px",
+				"border-color": "var(--text-primary)",
+				"border-style": "dashed",
+				"border-spacing": "8px",
+				"border-width": "5px",
 				width: "calc(100% - 32px)",
-				maxWidth: "500px",
-				minWidth: "250px",
-				fontWeight: "bold",
+				"max-width": "500px",
+				"min-width": "250px",
+				"font-weight": "bold",
 				padding: "16px",
 				display: "flex",
-				alignItems: "center",
-				justifyContent: "center",
-				minHeight: "5vh",
+				"align-items": "center",
+				"justify-content": "center",
+				"min-height": "5vh",
 				cursor: "pointer",
 				transition:
 					"transform var(--animation-duration-fast) var(--ease-out-quart), border-color var(--animation-duration-fast) var(--ease-out-quart), box-shadow var(--animation-duration-fast) var(--ease-out-quart), outline var(--animation-duration-fast) var(--ease-out-quart)",
-				transform: isDragActive ? "scale(1.01)" : "scale(1)",
-				boxShadow: isDragActive ? "0 0 20px rgba(100, 100, 255, 0.3)" : "none",
-				outline: isFocused ? "2px solid var(--link-color)" : "none",
-				outlineOffset: isFocused ? "2px" : "0",
+				transform: props.isDragActive ? "scale(1.01)" : "scale(1)",
+				"box-shadow": props.isDragActive
+					? "0 0 20px rgba(100, 100, 255, 0.3)"
+					: "none",
+				outline: props.isFocused ? "2px solid var(--link-color)" : "none",
+				"outline-offset": props.isFocused ? "2px" : "0",
 			}}
 		>
-			{children}
+			{props.children}
 		</div>
 	);
 }
