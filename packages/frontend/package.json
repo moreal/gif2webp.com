@@ -44,7 +44,7 @@
         "eslint": "^9.39.2",
         "eslint-plugin-solid": "^0.20.1",
         "globals": "^17.0.0",
-        "happy-dom": "^20.11.2",
+        "happy-dom": "^21.0.4",
         "storybook": "11.1.0",
         "storybook-solidjs-vite": "11.0.3",
         "typescript": "^5.9.3",
