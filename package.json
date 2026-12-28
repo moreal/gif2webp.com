@@ -16,6 +16,7 @@
   },
   "packageManager": "yarn@4.12.0",
   "resolutions": {
+    "eslint-plugin-solid/parse5": "^8.1.1",
     "node-gyp/tar": "^8.0.0"
   }
 }
